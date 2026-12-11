@@ -1,0 +1,87 @@
+services:
+  - type: web
+    name: nearbycaters
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        value: file:./dev.db
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: ADMIN_URL
+        value: https://nearbycaters-admin.onrender.com
+      - key: CLIENT_URL
+        value: https://nearbycaters-client.onrender.com
+      - key: USER_URL
+        value: https://nearbycaters-frontend-userapp.onrender.com
+      - key: API_BASE_URL
+        value: https://nearbycaters.onrender.com
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+
+  - type: web
+    name: nearbycaters-frontend-userapp
+    runtime: static
+    rootDir: user-app
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        value: https://nearbycaters.onrender.com/api/v1
+      - key: VITE_CLIENT_PORTAL_URL
+        value: https://nearbycaters-client.onrender.com
+
+  - type: web
+    name: nearbycaters-client
+    runtime: static
+    rootDir: client-portal
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        value: https://nearbycaters.onrender.com/api/v1
+
+  - type: web
+    name: nearbycaters-admin
+    runtime: static
+    rootDir: admin
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        value: https://nearbycaters.onrender.com/api/v1
